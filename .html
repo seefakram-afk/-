@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>القرآن الكريم</title>
+
+<style>
+body{
+  background:#e9e3d3;
+  font-family:"Amiri", serif;
+  margin:0;
+  padding:0;
+}
+
+.header{
+  text-align:center;
+  padding:15px;
+  font-size:28px;
+  font-weight:bold;
+}
+
+.mushaf{
+  max-width:800px;
+  margin:auto;
+  background:#fdfaf3;
+  border:12px solid #c9b27c;
+  border-radius:15px;
+  padding:25px;
+  box-shadow:0 0 20px rgba(0,0,0,.2);
+}
+
+.surah-name{
+  text-align:center;
+  font-size:26px;
+  margin:20px 0;
+  font-weight:bold;
+}
+
+.ayah{
+  display:inline;
+  font-size:22px;
+  line-height:2.4;
+}
+
+.ayah-num{
+  color:#555;
+  font-size:16px;
+  margin:0 5px;
+}
+
+.controls{
+  text-align:center;
+  margin:15px;
+}
+
+select,button{
+  font-size:16px;
+  padding:6px 10px;
+  margin:5px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">القرآن الكريم</div>
+
+<div class="controls">
+  <select id="surahSelect"></select>
+  <button onclick="prevSurah()">السورة السابقة</button>
+  <button onclick="nextSurah()">السورة التالية</button>
+</div>
+
+<div class="mushaf">
+  <div id="surahName" class="surah-name"></div>
+  <div id="quran"></div>
+</div>
+
+<script>
+let currentSurah = 1;
+const surahSelect = document.getElementById("surahSelect");
+const quranDiv = document.getElementById("quran");
+const surahNameDiv = document.getElementById("surahName");
+
+// أسماء السور
+fetch("https://api.alquran.cloud/v1/surah")
+.then(r=>r.json())
+.then(d=>{
+  d.data.forEach(s=>{
+    let o=document.createElement("option");
+    o.value=s.number;
+    o.textContent=s.number+" - "+s.name;
+    surahSelect.appendChild(o);
+  });
+  loadSurah(1);
+});
+
+surahSelect.onchange=()=>{
+  currentSurah=parseInt(surahSelect.value);
+  loadSurah(currentSurah);
+};
+
+function loadSurah(n){
+  fetch(`https://api.alquran.cloud/v1/surah/${n}`)
+  .then(r=>r.json())
+  .then(d=>{
+    quranDiv.innerHTML="";
+    surahNameDiv.textContent=d.data.name;
+    d.data.ayahs.forEach(a=>{
+      let span=document.createElement("span");
+      span.className="ayah";
+      span.innerHTML = a.text + `<span class="ayah-num">﴿${a.numberInSurah}﴾</span>`;
+      quranDiv.appendChild(span);
+    });
+  });
+}
+
+function nextSurah(){
+  if(currentSurah<114){
+    currentSurah++;
+    surahSelect.value=currentSurah;
+    loadSurah(currentSurah);
+  }
+}
+
+function prevSurah(){
+  if(currentSurah>1){
+    currentSurah--;
+    surahSelect.value=currentSurah;
+    loadSurah(currentSurah);
+  }
+}
+</script>
+
+</body>
+</html>
